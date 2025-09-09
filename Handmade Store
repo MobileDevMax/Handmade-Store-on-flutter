@@ -1,0 +1,161 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(HandmadeStoreApp());
+
+class HandmadeStoreApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Handmade Store',
+      theme: ThemeData(
+        primarySwatch: Colors.orange,
+        visualDensity: VisualDensity.adaptivePlatformDensity,
+      ),
+      home: ProductListScreen(),
+    );
+  }
+}
+
+class Product {
+  final String id;
+  final String name;
+  final String description;
+  final double price;
+  final String imageUrl;
+
+  Product({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.price,
+    required this.imageUrl,
+  });
+}
+
+final List<Product> products = [
+  Product(
+    id: '1',
+    name: 'Knitted Scarf',
+    description: 'Warm and soft scarf, handmade with love.',
+    price: 25.0,
+    imageUrl:
+        'https://images.unsplash.com/photo-1607746882042-944635dfe10e?auto=format&fit=crop&w=400&q=80',
+  ),
+  Product(
+    id: '2',
+    name: 'Wooden Jewelry Box',
+    description: 'Carved jewelry box made of natural wood.',
+    price: 60.0,
+    imageUrl:
+        'https://images.unsplash.com/photo-1509228627152-78b2cda35d31?auto=format&fit=crop&w=400&q=80',
+  ),
+  Product(
+    id: '3',
+    name: 'Ceramic Mug',
+    description: 'Unique handmade ceramic mug.',
+    price: 20.0,
+    imageUrl:
+        'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=400&q=80',
+  ),
+];
+
+class ProductListScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Handmade Store'),
+      ),
+      body: ListView.builder(
+        itemCount: products.length,
+        itemBuilder: (context, index) {
+          return ProductListItem(product: products[index]);
+        },
+      ),
+    );
+  }
+}
+
+class ProductListItem extends StatelessWidget {
+  final Product product;
+
+  const ProductListItem({required this.product});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.all(8),
+      child: ListTile(
+        leading: Image.network(
+          product.imageUrl,
+          width: 60,
+          height: 60,
+          fit: BoxFit.cover,
+        ),
+        title: Text(product.name),
+        subtitle: Text('\$${product.price.toStringAsFixed(2)}'),
+        trailing: Icon(Icons.arrow_forward_ios),
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (_) => ProductDetailScreen(product: product)),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class ProductDetailScreen extends StatelessWidget {
+  final Product product;
+
+  const ProductDetailScreen({required this.product});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(product.name),
+      ),
+      body: ListView(
+        padding: EdgeInsets.all(16),
+        children: [
+          Image.network(
+            product.imageUrl,
+            height: 250,
+            fit: BoxFit.cover,
+          ),
+          SizedBox(height: 16),
+          Text(
+            product.name,
+            style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+          ),
+          SizedBox(height: 8),
+          Text(
+            '\$${product.price.toStringAsFixed(2)}',
+            style: TextStyle(
+              fontSize: 22,
+              color: Colors.orangeAccent,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          SizedBox(height: 16),
+          Text(
+            product.description,
+            style: TextStyle(fontSize: 18),
+          ),
+          SizedBox(height: 32),
+          ElevatedButton(
+            onPressed: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('${product.name} added to cart')),
+              );
+            },
+            child: Text('Add to Cart'),
+          ),
+        ],
+      ),
+    );
+  }
+}
